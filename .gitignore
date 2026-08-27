@@ -1,0 +1,13 @@
+# Build artifacts
+*.exe
+*.dll
+*.pdb
+*.obj
+*.log
+
+# User config & local caches
+config.ini
+.vs/
+.vscode/
+bin/
+obj/
