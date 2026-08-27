@@ -180,11 +180,43 @@ namespace CrosshairWhizSetup
                     Directory.CreateDirectory(installDir);
                 }
 
-                // Copy CrosshairWhiz.exe
+                // Copy or extract embedded CrosshairWhiz.exe
+                bool installed = false;
                 string sourceExe = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "CrosshairWhiz.exe");
                 if (File.Exists(sourceExe))
                 {
-                    File.Copy(sourceExe, exePath, true);
+                    try
+                    {
+                        File.Copy(sourceExe, exePath, true);
+                        installed = true;
+                    }
+                    catch { }
+                }
+
+                if (!installed)
+                {
+                    Assembly asm = Assembly.GetExecutingAssembly();
+                    using (Stream stream = asm.GetManifestResourceStream("CrosshairWhiz.exe"))
+                    {
+                        if (stream != null)
+                        {
+                            using (FileStream fs = new FileStream(exePath, FileMode.Create, FileAccess.Write))
+                            {
+                                byte[] buffer = new byte[8192];
+                                int bytesRead;
+                                while ((bytesRead = stream.Read(buffer, 0, buffer.Length)) > 0)
+                                {
+                                    fs.Write(buffer, 0, bytesRead);
+                                }
+                                installed = true;
+                            }
+                        }
+                    }
+                }
+
+                if (!File.Exists(exePath))
+                {
+                    throw new FileNotFoundException("CrosshairWhiz.exe binary could not be found or extracted.");
                 }
 
                 // Auto Start Registry

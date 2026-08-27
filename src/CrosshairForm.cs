@@ -10,9 +10,9 @@ namespace CrosshairWhiz
     public class CrosshairForm : Form
     {
         private AppSettings settings;
-        private Point screenCenter;
         private Image cachedCustomImage = null;
         private string cachedImagePath = "";
+        private const int OVERLAY_BOX_SIZE = 400; // Compact overlay bounds to prevent DPI offset
 
         public CrosshairForm(AppSettings settings)
         {
@@ -20,24 +20,41 @@ namespace CrosshairWhiz
 
             this.FormBorderStyle = FormBorderStyle.None;
             this.StartPosition = FormStartPosition.Manual;
-            this.Bounds = SystemInformation.VirtualScreen;
             this.TopMost = true;
             this.ShowInTaskbar = false;
             this.DoubleBuffered = true;
             this.BackColor = Color.Magenta;
             this.TransparencyKey = Color.Magenta;
 
-            this.screenCenter = new Point(
-                SystemInformation.VirtualScreen.Left + SystemInformation.VirtualScreen.Width / 2,
-                SystemInformation.VirtualScreen.Top + SystemInformation.VirtualScreen.Height / 2
-            );
+            RecalculateOverlayBounds();
 
             this.Load += (s, e) => ApplyClickThrough();
+        }
+
+        private void RecalculateOverlayBounds()
+        {
+            Screen[] screens = Screen.AllScreens;
+            Screen targetScreen = Screen.PrimaryScreen;
+
+            if (settings.TargetMonitorIndex >= 0 && settings.TargetMonitorIndex < screens.Length)
+            {
+                targetScreen = screens[settings.TargetMonitorIndex];
+            }
+
+            Rectangle targetBounds = targetScreen.Bounds;
+
+            // Center overlay box on target screen + offset
+            int boxX = targetBounds.Left + (targetBounds.Width - OVERLAY_BOX_SIZE) / 2 + settings.OffsetX;
+            int boxY = targetBounds.Top + (targetBounds.Height - OVERLAY_BOX_SIZE) / 2 + settings.OffsetY;
+
+            this.Bounds = new Rectangle(boxX, boxY, OVERLAY_BOX_SIZE, OVERLAY_BOX_SIZE);
         }
 
         public void ApplySettings(AppSettings newSettings)
         {
             this.settings = newSettings;
+
+            RecalculateOverlayBounds();
             ApplyClickThrough();
 
             if (settings.CustomImagePath != cachedImagePath)
@@ -45,6 +62,8 @@ namespace CrosshairWhiz
                 LoadCustomImage();
             }
 
+            this.TopMost = true;
+            this.BringToFront();
             this.Invalidate();
         }
 
@@ -88,10 +107,8 @@ namespace CrosshairWhiz
             Graphics g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
 
-            Point targetCenter = new Point(
-                screenCenter.X + settings.OffsetX,
-                screenCenter.Y + settings.OffsetY
-            );
+            // Reticle center is always dead center of the overlay box
+            Point boxCenter = new Point(OVERLAY_BOX_SIZE / 2, OVERLAY_BOX_SIZE / 2);
 
             if (settings.UseCustomImage && (cachedCustomImage != null || File.Exists(settings.CustomImagePath)))
             {
@@ -103,11 +120,11 @@ namespace CrosshairWhiz
                     int drawW = (int)(cachedCustomImage.Width * scale);
                     int drawH = (int)(cachedCustomImage.Height * scale);
 
-                    Rectangle destRect = new Rectangle(targetCenter.X - drawW / 2, targetCenter.Y - drawH / 2, drawW, drawH);
+                    Rectangle destRect = new Rectangle(boxCenter.X - drawW / 2, boxCenter.Y - drawH / 2, drawW, drawH);
 
                     Matrix oldMat = g.Transform;
                     Matrix rotMat = g.Transform;
-                    rotMat.RotateAt(settings.RotationAngle, targetCenter);
+                    rotMat.RotateAt(settings.RotationAngle, boxCenter);
                     g.Transform = rotMat;
 
                     float alpha = Math.Max(10, Math.Min(100, settings.OpacityPercent)) / 100.0f;
@@ -128,7 +145,7 @@ namespace CrosshairWhiz
 
             CrosshairRenderer.Render(
                 g,
-                targetCenter,
+                boxCenter,
                 settings.Type,
                 settings.GetColor(),
                 settings.Size,

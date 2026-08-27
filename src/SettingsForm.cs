@@ -58,6 +58,8 @@ namespace CrosshairWhiz
         private CheckBox chkOutline;
 
         // Position Tab Controls
+        private Label lblMonitor;
+        private ComboBox comboMonitor;
         private Label lblOffsetX;
         private NumericUpDown numOffsetX;
         private Label lblOffsetY;
@@ -288,25 +290,46 @@ namespace CrosshairWhiz
             picPreview.Paint += PicPreview_Paint;
             tabStyle.Controls.Add(picPreview);
 
-            // --- TAB 5: POSITION PLACEMENT ---
-            lblOffsetX = new Label { Location = new Point(20, 30), Size = new Size(220, 25), TextAlign = ContentAlignment.MiddleLeft, ForeColor = Color.Gainsboro };
+            // --- TAB 5: POSITION & MONITOR SELECTION ---
+            lblMonitor = new Label { Location = new Point(20, 20), Size = new Size(240, 25), TextAlign = ContentAlignment.MiddleLeft, Font = new Font("Segoe UI", 9.5f, FontStyle.Bold), ForeColor = Color.FromArgb(0, 210, 255) };
+            tabPosition.Controls.Add(lblMonitor);
+
+            comboMonitor = new ComboBox { Location = new Point(270, 18), Size = new Size(320, 26), DropDownStyle = ComboBoxStyle.DropDownList, BackColor = Color.FromArgb(42, 45, 58), ForeColor = Color.White };
+            Screen[] screens = Screen.AllScreens;
+            for (int i = 0; i < screens.Length; i++)
+            {
+                string isPrimary = screens[i].Primary ? " (Primary Gaming Display)" : "";
+                comboMonitor.Items.Add(string.Format("Screen {0}: {1}x{2}{3}", i + 1, screens[i].Bounds.Width, screens[i].Bounds.Height, isPrimary));
+            }
+            if (currentSettings.TargetMonitorIndex >= 0 && currentSettings.TargetMonitorIndex < screens.Length)
+            {
+                comboMonitor.SelectedIndex = currentSettings.TargetMonitorIndex;
+            }
+            else
+            {
+                comboMonitor.SelectedIndex = 0;
+            }
+            comboMonitor.SelectedIndexChanged += (s, e) => { NotifyLiveChange(); };
+            tabPosition.Controls.Add(comboMonitor);
+
+            lblOffsetX = new Label { Location = new Point(20, 65), Size = new Size(240, 25), TextAlign = ContentAlignment.MiddleLeft, ForeColor = Color.Gainsboro };
             tabPosition.Controls.Add(lblOffsetX);
-            numOffsetX = new NumericUpDown { Location = new Point(250, 27), Size = new Size(120, 25), Minimum = -1000, Maximum = 1000, Value = currentSettings.OffsetX, BackColor = Color.FromArgb(42, 45, 58), ForeColor = Color.White };
+            numOffsetX = new NumericUpDown { Location = new Point(270, 62), Size = new Size(120, 25), Minimum = -1000, Maximum = 1000, Value = currentSettings.OffsetX, BackColor = Color.FromArgb(42, 45, 58), ForeColor = Color.White };
             numOffsetX.ValueChanged += (s, e) => { NotifyLiveChange(); };
             tabPosition.Controls.Add(numOffsetX);
 
-            lblOffsetY = new Label { Location = new Point(20, 75), Size = new Size(220, 25), TextAlign = ContentAlignment.MiddleLeft, ForeColor = Color.Gainsboro };
+            lblOffsetY = new Label { Location = new Point(20, 105), Size = new Size(240, 25), TextAlign = ContentAlignment.MiddleLeft, ForeColor = Color.Gainsboro };
             tabPosition.Controls.Add(lblOffsetY);
-            numOffsetY = new NumericUpDown { Location = new Point(250, 72), Size = new Size(120, 25), Minimum = -1000, Maximum = 1000, Value = currentSettings.OffsetY, BackColor = Color.FromArgb(42, 45, 58), ForeColor = Color.White };
+            numOffsetY = new NumericUpDown { Location = new Point(270, 102), Size = new Size(120, 25), Minimum = -1000, Maximum = 1000, Value = currentSettings.OffsetY, BackColor = Color.FromArgb(42, 45, 58), ForeColor = Color.White };
             numOffsetY.ValueChanged += (s, e) => { NotifyLiveChange(); };
             tabPosition.Controls.Add(numOffsetY);
 
             // Directional Nudge Pad
-            btnNudgeUp = new Button { Location = new Point(140, 130), Size = new Size(45, 40), Text = "▲", BackColor = Color.FromArgb(50, 52, 68), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
-            btnNudgeDown = new Button { Location = new Point(140, 220), Size = new Size(45, 40), Text = "▼", BackColor = Color.FromArgb(50, 52, 68), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
-            btnNudgeLeft = new Button { Location = new Point(90, 175), Size = new Size(45, 40), Text = "◄", BackColor = Color.FromArgb(50, 52, 68), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
-            btnNudgeRight = new Button { Location = new Point(190, 175), Size = new Size(45, 40), Text = "►", BackColor = Color.FromArgb(50, 52, 68), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
-            btnCenterScreen = new Button { Location = new Point(140, 175), Size = new Size(45, 40), Text = "🎯", BackColor = Color.FromArgb(0, 140, 220), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
+            btnNudgeUp = new Button { Location = new Point(140, 150), Size = new Size(45, 40), Text = "▲", BackColor = Color.FromArgb(50, 52, 68), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
+            btnNudgeDown = new Button { Location = new Point(140, 240), Size = new Size(45, 40), Text = "▼", BackColor = Color.FromArgb(50, 52, 68), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
+            btnNudgeLeft = new Button { Location = new Point(90, 195), Size = new Size(45, 40), Text = "◄", BackColor = Color.FromArgb(50, 52, 68), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
+            btnNudgeRight = new Button { Location = new Point(190, 195), Size = new Size(45, 40), Text = "►", BackColor = Color.FromArgb(50, 52, 68), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
+            btnCenterScreen = new Button { Location = new Point(140, 195), Size = new Size(45, 40), Text = "🎯", BackColor = Color.FromArgb(0, 140, 220), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
 
             btnNudgeUp.Click += (s, e) => { numOffsetY.Value = Math.Max(-1000, numOffsetY.Value - 1); };
             btnNudgeDown.Click += (s, e) => { numOffsetY.Value = Math.Min(1000, numOffsetY.Value + 1); };
@@ -436,7 +459,6 @@ namespace CrosshairWhiz
                 catch { }
             }
 
-            // Draw placeholder text
             string noImgTxt = (LanguageManager.CurrentLanguage == "el") ? "Δεν επιλέχθηκε εικόνα\n(No Image Loaded)" : "No Image Selected";
             using (Font f = new Font("Segoe UI", 8.5f, FontStyle.Italic))
             using (Brush b = new SolidBrush(Color.Gray))
@@ -632,6 +654,8 @@ namespace CrosshairWhiz
             currentSettings.CustomImagePath = txtCustomImagePath.Text.Trim();
             currentSettings.CustomImageScale = trackImageScale.Value;
 
+            currentSettings.TargetMonitorIndex = comboMonitor.SelectedIndex;
+
             currentSettings.Size = trackSize.Value;
             currentSettings.Thickness = trackThickness.Value;
             currentSettings.Gap = trackGap.Value;
@@ -656,9 +680,11 @@ namespace CrosshairWhiz
             tabGallery.Text = (LanguageManager.CurrentLanguage == "el") ? "🎨 Συλλογή Σχεδίων (31)" : "🎨 Pattern Gallery (31)";
             tabCustomImage.Text = (LanguageManager.CurrentLanguage == "el") ? "🖼️ Δική μας Εικόνα PNG" : "🖼️ Custom PNG Image";
             tabStyle.Text = LanguageManager.GetString("TabStyle");
-            tabPosition.Text = (LanguageManager.CurrentLanguage == "el") ? "🎯 Τοποθέτηση & Offset" : "🎯 Screen Position";
+            tabPosition.Text = (LanguageManager.CurrentLanguage == "el") ? "🎯 Οθόνες & Τοποθέτηση" : "🎯 Displays & Position";
             tabHotkeys.Text = LanguageManager.GetString("TabHotkeys");
             tabGeneral.Text = LanguageManager.GetString("TabGeneral");
+
+            lblMonitor.Text = (LanguageManager.CurrentLanguage == "el") ? "🖥️ Επιλογή Οθόνης (Display):" : "🖥️ Display / Monitor Selection:";
 
             chkUseCustomImage.Text = (LanguageManager.CurrentLanguage == "el") ?
                 "Ενεργοποίηση Δικής μας Εικόνας Στόχαστρου (Custom PNG / JPG Image)" :
@@ -705,6 +731,7 @@ namespace CrosshairWhiz
             currentSettings.UseCustomImage = defaults.UseCustomImage;
             currentSettings.CustomImagePath = defaults.CustomImagePath;
             currentSettings.CustomImageScale = defaults.CustomImageScale;
+            currentSettings.TargetMonitorIndex = defaults.TargetMonitorIndex;
             currentSettings.IsClickThrough = defaults.IsClickThrough;
             currentSettings.ToggleHotkey = defaults.ToggleHotkey;
             currentSettings.LockHotkey = defaults.LockHotkey;
@@ -715,6 +742,7 @@ namespace CrosshairWhiz
 
             LanguageManager.CurrentLanguage = defaults.Language;
             comboLanguage.SelectedIndex = 0;
+            comboMonitor.SelectedIndex = 0;
             chkUseCustomImage.Checked = false;
             txtCustomImagePath.Text = "";
             trackImageScale.Value = 100;

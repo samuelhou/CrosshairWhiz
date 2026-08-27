@@ -24,6 +24,9 @@ namespace CrosshairWhiz
         public string CustomImagePath { get; set; }
         public int CustomImageScale { get; set; }
 
+        // Multi-Monitor Target Display Selector
+        public int TargetMonitorIndex { get; set; }
+
         public string ToggleHotkey { get; set; }
         public string LockHotkey { get; set; }
         public string ColorCycleHotkey { get; set; }
@@ -64,6 +67,8 @@ namespace CrosshairWhiz
             UseCustomImage = false;
             CustomImagePath = "";
             CustomImageScale = 100;
+
+            TargetMonitorIndex = 0; // Default to Primary Gaming Display
 
             ToggleHotkey = "F6";
             LockHotkey = "F7";
@@ -117,6 +122,7 @@ namespace CrosshairWhiz
                         else if (key.Equals("UseCustomImage", StringComparison.OrdinalIgnoreCase)) settings.UseCustomImage = bool.Parse(val);
                         else if (key.Equals("CustomImagePath", StringComparison.OrdinalIgnoreCase)) settings.CustomImagePath = val;
                         else if (key.Equals("CustomImageScale", StringComparison.OrdinalIgnoreCase)) settings.CustomImageScale = int.Parse(val);
+                        else if (key.Equals("TargetMonitorIndex", StringComparison.OrdinalIgnoreCase)) settings.TargetMonitorIndex = int.Parse(val);
                         else if (key.Equals("ToggleHotkey", StringComparison.OrdinalIgnoreCase)) settings.ToggleHotkey = val;
                         else if (key.Equals("LockHotkey", StringComparison.OrdinalIgnoreCase)) settings.LockHotkey = val;
                         else if (key.Equals("ColorCycleHotkey", StringComparison.OrdinalIgnoreCase)) settings.ColorCycleHotkey = val;
@@ -137,8 +143,8 @@ namespace CrosshairWhiz
             {
                 string path = SettingsFilePath;
                 string content = string.Format(
-                    "Language={0}\nIsCrosshairVisible={1}\nIsClickThrough={2}\nType={3}\nHexColor={4}\nSize={5}\nThickness={6}\nGap={7}\nShowOutline={8}\nHexOutlineColor={9}\nOpacityPercent={10}\nRotationAngle={11}\nUseCustomImage={12}\nCustomImagePath={13}\nCustomImageScale={14}\nToggleHotkey={15}\nLockHotkey={16}\nColorCycleHotkey={17}\nPatternCycleHotkey={18}\nOffsetX={19}\nOffsetY={20}\nAuthorBranding={21}\n",
-                    Language, IsCrosshairVisible, IsClickThrough, Type, HexColor, Size, Thickness, Gap, ShowOutline, HexOutlineColor, OpacityPercent, RotationAngle, UseCustomImage, CustomImagePath, CustomImageScale, ToggleHotkey, LockHotkey, ColorCycleHotkey, PatternCycleHotkey, OffsetX, OffsetY, AuthorBranding
+                    "Language={0}\nIsCrosshairVisible={1}\nIsClickThrough={2}\nType={3}\nHexColor={4}\nSize={5}\nThickness={6}\nGap={7}\nShowOutline={8}\nHexOutlineColor={9}\nOpacityPercent={10}\nRotationAngle={11}\nUseCustomImage={12}\nCustomImagePath={13}\nCustomImageScale={14}\nTargetMonitorIndex={15}\nToggleHotkey={16}\nLockHotkey={17}\nColorCycleHotkey={18}\nPatternCycleHotkey={19}\nOffsetX={20}\nOffsetY={21}\nAuthorBranding={22}\n",
+                    Language, IsCrosshairVisible, IsClickThrough, Type, HexColor, Size, Thickness, Gap, ShowOutline, HexOutlineColor, OpacityPercent, RotationAngle, UseCustomImage, CustomImagePath, CustomImageScale, TargetMonitorIndex, ToggleHotkey, LockHotkey, ColorCycleHotkey, PatternCycleHotkey, OffsetX, OffsetY, AuthorBranding
                 );
                 File.WriteAllText(path, content);
             }
