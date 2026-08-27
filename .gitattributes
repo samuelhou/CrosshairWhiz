@@ -1,0 +1,4 @@
+*.cs linguist-language=C#
+build.bat linguist-detectable=false
+app.ico linguist-detectable=false
+app.png linguist-detectable=false
