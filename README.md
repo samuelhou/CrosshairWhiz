@@ -32,7 +32,7 @@
 - **🎯 Directional Position Placement Pad**: Precision Directional Pad (`▲` `▼` `◄` `►` `🎯`) to position the crosshair EXACTLY anywhere on your screen!
 - **🔒 True Click-Through Overlay**: Layered borderless window allows 100% of mouse clicks to pass straight into full-screen and borderless games without input lag or window focus loss.
 - **⌨️ In-Game Quick Hotkeys**: `F6` (Toggle Visibility), `F7` (Toggle Lock), `F8` (Cycle Colors), `F9` (Cycle Patterns)!
-- **🌐 Native Bilingual Support**: English (Default) & Greek (Ελληνικά) with instant dynamic UI translation.
+- **🌐 Native Trilingual Support**: English (Default), Greek (Ελληνικά) and Simplified Chinese (简体中文) with instant dynamic UI translation. Pick the language under the **General & Language** tab; the Studio, tray menu, notifications and dialogs switch immediately.
 - **📦 Windows Setup Installer**: Standalone setup wizard (`Setup_CrosshairWhiz.exe`) with auto-start integration.
 
 ---
@@ -78,6 +78,9 @@ Running `build.bat` automatically generates:
 - `CrosshairWhiz.exe` (Main application binary)
 - `Setup_CrosshairWhiz.exe` (Windows Setup Installer wizard)
 
+### 简体中文界面
+打开托盘菜单 → **打开准星设置** → **通用与语言** 选项卡 → 在「界面语言」下拉框中选择 **简体中文 (Simplified Chinese)**，界面会立即切换为简体中文；点击 **应用并锁定** 后语言选择会写入 `config.ini`（`Language=zh`），下次启动保持不变。若 `config.ini` 中没有 `Language` 项，首次启动会自动跟随 Windows 显示语言。
+
 ---
 
 ## 📂 Repository Architecture
@@ -90,7 +93,7 @@ CrosshairWhiz/
 │   ├── LayeredSurface.cs    # 32-bit PArgb offscreen surface presented via UpdateLayeredWindow (no colour key)
 │   ├── CrosshairStyle.cs    # 31 Vector crosshair rendering algorithms & rotation
 │   ├── SettingsForm.cs      # Studio v2.2 Control Panel with Custom PNG tab, Themes & Gallery
-│   ├── LanguageManager.cs   # Bilingual English & Greek localization engine
+│   ├── LanguageManager.cs   # Trilingual English / Greek / Simplified Chinese localization engine
 │   ├── AppSettings.cs       # Configuration persistence & INI storage
 │   ├── SetupProgram.cs      # Windows Setup Installer wizard
 │   ├── Win32Api.cs          # P/Invoke Win32 API wrappers for click-through

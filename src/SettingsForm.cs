@@ -94,6 +94,34 @@ namespace CrosshairWhiz
         private Button btnApply;
         private Button btnClose;
 
+        private bool updatingUi = false;
+
+        /// <summary>Font used for all Studio text; the Chinese UI uses Microsoft YaHei UI for native glyphs.</summary>
+        private static Font UiFont(float size, FontStyle style = FontStyle.Regular)
+        {
+            string family = (LanguageManager.CurrentLanguage == LanguageManager.Chinese) ? "Microsoft YaHei UI" : "Segoe UI";
+            return new Font(family, size, style);
+        }
+
+        private void ApplyFonts()
+        {
+            string family = (LanguageManager.CurrentLanguage == LanguageManager.Chinese) ? "Microsoft YaHei UI" : "Segoe UI";
+            ApplyFontsRecursive(this, family);
+        }
+
+        private static void ApplyFontsRecursive(Control parent, string family)
+        {
+            foreach (Control c in parent.Controls)
+            {
+                Font f = c.Font;
+                if (f != null && (f.Name == "Segoe UI" || f.Name == "Microsoft YaHei UI") && f.Name != family)
+                {
+                    c.Font = new Font(family, f.Size, f.Style);
+                }
+                ApplyFontsRecursive(c, family);
+            }
+        }
+
         public SettingsForm(AppSettings settings, Action<AppSettings> onSettingsChanged)
         {
             this.currentSettings = settings;
@@ -107,6 +135,7 @@ namespace CrosshairWhiz
             this.MinimizeBox = false;
             this.BackColor = Color.FromArgb(20, 22, 30);
             this.ForeColor = Color.White;
+            this.Font = UiFont(9f);
 
             try
             {
@@ -128,7 +157,7 @@ namespace CrosshairWhiz
             {
                 Location = new Point(15, 15),
                 Size = new Size(635, 430),
-                Font = new Font("Segoe UI", 9.5f)
+                Font = UiFont(9.5f)
             };
 
             tabThemes = new TabPage();
@@ -171,7 +200,7 @@ namespace CrosshairWhiz
                 Location = new Point(20, 20),
                 Size = new Size(580, 25),
                 Checked = currentSettings.UseCustomImage,
-                Font = new Font("Segoe UI", 10f, FontStyle.Bold),
+                Font = UiFont(10f, FontStyle.Bold),
                 ForeColor = Color.FromArgb(0, 210, 255)
             };
             chkUseCustomImage.CheckedChanged += (s, e) => { NotifyLiveChange(); UpdateCustomImagePreview(); UpdatePreview(); };
@@ -195,7 +224,7 @@ namespace CrosshairWhiz
                 BackColor = Color.FromArgb(0, 140, 220),
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 9.5f, FontStyle.Bold)
+                Font = UiFont(9.5f, FontStyle.Bold)
             };
             btnBrowseCustomImage.Click += BtnBrowseCustomImage_Click;
             tabCustomImage.Controls.Add(btnBrowseCustomImage);
@@ -283,7 +312,7 @@ namespace CrosshairWhiz
             tabStyle.Controls.Add(chkOutline);
 
             // Live Preview PictureBox
-            lblPreviewHeader = new Label { Location = new Point(425, 55), Size = new Size(180, 20), Text = "⚡ Live Canvas Preview", Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = Color.FromArgb(0, 210, 255), TextAlign = ContentAlignment.MiddleCenter };
+            lblPreviewHeader = new Label { Location = new Point(425, 55), Size = new Size(180, 20), Text = "⚡ Live Canvas Preview", Font = UiFont(9f, FontStyle.Bold), ForeColor = Color.FromArgb(0, 210, 255), TextAlign = ContentAlignment.MiddleCenter };
             tabStyle.Controls.Add(lblPreviewHeader);
 
             picPreview = new PictureBox { Location = new Point(425, 80), Size = new Size(180, 180), BackColor = Color.FromArgb(12, 14, 20), BorderStyle = BorderStyle.FixedSingle };
@@ -291,17 +320,12 @@ namespace CrosshairWhiz
             tabStyle.Controls.Add(picPreview);
 
             // --- TAB 5: POSITION & MONITOR SELECTION ---
-            lblMonitor = new Label { Location = new Point(20, 20), Size = new Size(240, 25), TextAlign = ContentAlignment.MiddleLeft, Font = new Font("Segoe UI", 9.5f, FontStyle.Bold), ForeColor = Color.FromArgb(0, 210, 255) };
+            lblMonitor = new Label { Location = new Point(20, 20), Size = new Size(240, 25), TextAlign = ContentAlignment.MiddleLeft, Font = UiFont(9.5f, FontStyle.Bold), ForeColor = Color.FromArgb(0, 210, 255) };
             tabPosition.Controls.Add(lblMonitor);
 
             comboMonitor = new ComboBox { Location = new Point(270, 18), Size = new Size(320, 26), DropDownStyle = ComboBoxStyle.DropDownList, BackColor = Color.FromArgb(42, 45, 58), ForeColor = Color.White };
-            Screen[] screens = Screen.AllScreens;
-            for (int i = 0; i < screens.Length; i++)
-            {
-                string isPrimary = screens[i].Primary ? " (Primary Gaming Display)" : "";
-                comboMonitor.Items.Add(string.Format("Screen {0}: {1}x{2}{3}", i + 1, screens[i].Bounds.Width, screens[i].Bounds.Height, isPrimary));
-            }
-            if (currentSettings.TargetMonitorIndex >= 0 && currentSettings.TargetMonitorIndex < screens.Length)
+            RebuildMonitorItems();
+            if (currentSettings.TargetMonitorIndex >= 0 && currentSettings.TargetMonitorIndex < comboMonitor.Items.Count)
             {
                 comboMonitor.SelectedIndex = currentSettings.TargetMonitorIndex;
             }
@@ -382,30 +406,34 @@ namespace CrosshairWhiz
             tabHotkeys.Controls.Add(chkClickThrough);
 
             // --- TAB 7: GENERAL & LANGUAGE ---
-            lblLanguage = new Label { Location = new Point(20, 30), Size = new Size(200, 25), TextAlign = ContentAlignment.MiddleLeft, Font = new Font("Segoe UI", 9.5f, FontStyle.Bold), ForeColor = Color.FromArgb(0, 210, 255) };
+            lblLanguage = new Label { Location = new Point(20, 30), Size = new Size(200, 25), TextAlign = ContentAlignment.MiddleLeft, Font = UiFont(9.5f, FontStyle.Bold), ForeColor = Color.FromArgb(0, 210, 255) };
             tabGeneral.Controls.Add(lblLanguage);
 
             comboLanguage = new ComboBox { Location = new Point(230, 27), Size = new Size(250, 26), DropDownStyle = ComboBoxStyle.DropDownList, BackColor = Color.FromArgb(42, 45, 58), ForeColor = Color.White };
-            comboLanguage.Items.Add("English (Default)");
-            comboLanguage.Items.Add("Greek - Ελληνικά");
-            comboLanguage.SelectedIndex = (currentSettings.Language == "el") ? 1 : 0;
+            comboLanguage.Items.Add(LanguageManager.GetLanguageName(0));
+            comboLanguage.Items.Add(LanguageManager.GetLanguageName(1));
+            comboLanguage.Items.Add(LanguageManager.GetLanguageName(2));
+            comboLanguage.SelectedIndex = LanguageManager.LanguageToIndex(currentSettings.Language);
             comboLanguage.SelectedIndexChanged += (s, e) =>
             {
-                LanguageManager.CurrentLanguage = (comboLanguage.SelectedIndex == 1) ? "el" : "en";
+                if (updatingUi) return;
+                LanguageManager.CurrentLanguage = LanguageManager.LanguageFromIndex(comboLanguage.SelectedIndex);
                 ApplyLanguage();
+                // Let the tray menu, balloons and the running overlay follow immediately.
+                NotifyLiveChange();
             };
             tabGeneral.Controls.Add(comboLanguage);
 
             // --- BOTTOM BUTTONS ---
-            btnReset = new Button { Location = new Point(20, 465), Size = new Size(135, 34), BackColor = Color.FromArgb(140, 50, 50), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 9f) };
+            btnReset = new Button { Location = new Point(20, 465), Size = new Size(135, 34), BackColor = Color.FromArgb(140, 50, 50), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = UiFont(9f) };
             btnReset.Click += BtnReset_Click;
             this.Controls.Add(btnReset);
 
-            btnApply = new Button { Location = new Point(415, 465), Size = new Size(115, 34), BackColor = Color.FromArgb(0, 140, 220), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 9.5f, FontStyle.Bold) };
+            btnApply = new Button { Location = new Point(415, 465), Size = new Size(115, 34), BackColor = Color.FromArgb(0, 140, 220), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = UiFont(9.5f, FontStyle.Bold) };
             btnApply.Click += BtnApply_Click;
             this.Controls.Add(btnApply);
 
-            btnClose = new Button { Location = new Point(540, 465), Size = new Size(110, 34), BackColor = Color.FromArgb(60, 62, 72), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 9.5f) };
+            btnClose = new Button { Location = new Point(540, 465), Size = new Size(110, 34), BackColor = Color.FromArgb(60, 62, 72), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = UiFont(9.5f) };
             btnClose.Click += (s, e) => { this.Close(); };
             this.Controls.Add(btnClose);
         }
@@ -414,8 +442,8 @@ namespace CrosshairWhiz
         {
             using (OpenFileDialog ofd = new OpenFileDialog())
             {
-                ofd.Filter = "Image Files (*.png;*.jpg;*.jpeg;*.bmp;*.ico)|*.png;*.jpg;*.jpeg;*.bmp;*.ico|All Files (*.*)|*.*";
-                ofd.Title = "Select Custom Crosshair Image";
+                ofd.Filter = LanguageManager.GetString("DlgImageFilter");
+                ofd.Title = LanguageManager.GetString("DlgSelectImageTitle");
                 if (ofd.ShowDialog() == DialogResult.OK)
                 {
                     txtCustomImagePath.Text = ofd.FileName;
@@ -459,8 +487,8 @@ namespace CrosshairWhiz
                 catch { }
             }
 
-            string noImgTxt = (LanguageManager.CurrentLanguage == "el") ? "Δεν επιλέχθηκε εικόνα\n(No Image Loaded)" : "No Image Selected";
-            using (Font f = new Font("Segoe UI", 8.5f, FontStyle.Italic))
+            string noImgTxt = LanguageManager.GetString("NoImageSelected");
+            using (Font f = UiFont(8.5f, FontStyle.Italic))
             using (Brush b = new SolidBrush(Color.Gray))
             {
                 SizeF sz = g.MeasureString(noImgTxt, f);
@@ -502,8 +530,9 @@ namespace CrosshairWhiz
                 new PresetTheme("⚡ Target Lock Cyan Bracket", CrosshairType.TargetLock, "#00E5FF", 18, 2, 8, true)
             };
 
-            foreach (var t in themes)
+            for (int themeIndex = 0; themeIndex < themes.Length; themeIndex++)
             {
+                PresetTheme t = themes[themeIndex];
                 Button btnT = new Button
                 {
                     Size = new Size(185, 110),
@@ -523,9 +552,9 @@ namespace CrosshairWhiz
 
                 btnT.Image = bmp;
                 btnT.ImageAlign = ContentAlignment.TopCenter;
-                btnT.Text = t.Name;
+                btnT.Text = LanguageManager.GetThemeName(themeIndex, t.Name);
                 btnT.TextAlign = ContentAlignment.BottomCenter;
-                btnT.Font = new Font("Segoe UI", 8f, FontStyle.Bold);
+                btnT.Font = UiFont(8f, FontStyle.Bold);
                 btnT.ForeColor = Color.White;
 
                 PresetTheme capturedTheme = t;
@@ -578,9 +607,9 @@ namespace CrosshairWhiz
 
                 btnP.Image = btnBmp;
                 btnP.ImageAlign = ContentAlignment.TopCenter;
-                btnP.Text = cType.ToString();
+                btnP.Text = LanguageManager.GetCrosshairName(cType);
                 btnP.TextAlign = ContentAlignment.BottomCenter;
-                btnP.Font = new Font("Segoe UI", 7.5f, FontStyle.Bold);
+                btnP.Font = UiFont(7.5f, FontStyle.Bold);
                 btnP.ForeColor = Color.White;
 
                 CrosshairType capturedType = cType;
@@ -641,7 +670,7 @@ namespace CrosshairWhiz
 
         private void NotifyLiveChange()
         {
-            if (onSettingsChanged == null) return;
+            if (updatingUi || onSettingsChanged == null) return;
 
             ReadCurrentControls();
             onSettingsChanged.Invoke(currentSettings);
@@ -649,7 +678,7 @@ namespace CrosshairWhiz
 
         private void ReadCurrentControls()
         {
-            currentSettings.Language = (comboLanguage.SelectedIndex == 1) ? "el" : "en";
+            currentSettings.Language = LanguageManager.LanguageFromIndex(comboLanguage.SelectedIndex);
             currentSettings.UseCustomImage = chkUseCustomImage.Checked;
             currentSettings.CustomImagePath = txtCustomImagePath.Text.Trim();
             currentSettings.CustomImageScale = trackImageScale.Value;
@@ -673,48 +702,119 @@ namespace CrosshairWhiz
             currentSettings.OffsetY = (int)numOffsetY.Value;
         }
 
+        private void RebuildMonitorItems()
+        {
+            int previous = comboMonitor.SelectedIndex;
+            comboMonitor.Items.Clear();
+            Screen[] screens = Screen.AllScreens;
+            for (int i = 0; i < screens.Length; i++)
+            {
+                string isPrimary = screens[i].Primary ? LanguageManager.GetString("MonitorPrimary") : "";
+                comboMonitor.Items.Add(LanguageManager.Format("MonitorItem", i + 1, screens[i].Bounds.Width, screens[i].Bounds.Height, isPrimary));
+            }
+            if (previous >= 0 && previous < comboMonitor.Items.Count) comboMonitor.SelectedIndex = previous;
+            else if (comboMonitor.Items.Count > 0) comboMonitor.SelectedIndex = 0;
+        }
+
+        /// <summary>Applies the current language to every visible Studio control without touching the user's settings.</summary>
         private void ApplyLanguage()
         {
-            this.Text = LanguageManager.GetString("StudioTitle");
-            tabThemes.Text = (LanguageManager.CurrentLanguage == "el") ? "🎭 Έτοιμα Themes (10)" : "🎭 Preset Themes (10)";
-            tabGallery.Text = (LanguageManager.CurrentLanguage == "el") ? "🎨 Συλλογή Σχεδίων (31)" : "🎨 Pattern Gallery (31)";
-            tabCustomImage.Text = (LanguageManager.CurrentLanguage == "el") ? "🖼️ Δική μας Εικόνα PNG" : "🖼️ Custom PNG Image";
-            tabStyle.Text = LanguageManager.GetString("TabStyle");
-            tabPosition.Text = (LanguageManager.CurrentLanguage == "el") ? "🎯 Οθόνες & Τοποθέτηση" : "🎯 Displays & Position";
-            tabHotkeys.Text = LanguageManager.GetString("TabHotkeys");
-            tabGeneral.Text = LanguageManager.GetString("TabGeneral");
+            updatingUi = true;
+            try
+            {
+                string lang = LanguageManager.CurrentLanguage;
+                string family = (lang == LanguageManager.Chinese) ? "Microsoft YaHei UI" : "Segoe UI";
+                this.Font = new Font(family, 9f);
 
-            lblMonitor.Text = (LanguageManager.CurrentLanguage == "el") ? "🖥️ Επιλογή Οθόνης (Display):" : "🖥️ Display / Monitor Selection:";
+                this.Text = LanguageManager.GetString("StudioTitle");
+                tabThemes.Text = LanguageManager.GetString("TabThemes");
+                tabGallery.Text = LanguageManager.GetString("TabGallery");
+                tabCustomImage.Text = LanguageManager.GetString("TabCustomImage");
+                tabStyle.Text = LanguageManager.GetString("TabStyle");
+                tabPosition.Text = LanguageManager.GetString("TabPosition");
+                tabHotkeys.Text = LanguageManager.GetString("TabHotkeys");
+                tabGeneral.Text = LanguageManager.GetString("TabGeneral");
 
-            chkUseCustomImage.Text = (LanguageManager.CurrentLanguage == "el") ?
-                "Ενεργοποίηση Δικής μας Εικόνας Στόχαστρου (Custom PNG / JPG Image)" :
-                "Enable Custom Imported Image Crosshair (PNG / JPG / BMP)";
+                lblMonitor.Text = LanguageManager.GetString("MonitorLabel");
+                RebuildMonitorItems();
 
-            btnBrowseCustomImage.Text = (LanguageManager.CurrentLanguage == "el") ? "📁 Αναζήτηση Εικόνας..." : "📁 Browse Image...";
-            lblImageScale.Text = (LanguageManager.CurrentLanguage == "el") ? "Μέγεθος Εικόνας (Scale):" : "Custom Image Scale (%):";
+                // "🎯" is not in Microsoft YaHei UI; use a symbol that font really has.
+                btnCenterScreen.Text = (lang == LanguageManager.Chinese) ? "◎" : "🎯";
 
-            lblColor.Text = LanguageManager.GetString("ColorLabel");
-            lblSize.Text = LanguageManager.GetString("SizeLabel");
-            lblThickness.Text = LanguageManager.GetString("ThicknessLabel");
-            lblGap.Text = LanguageManager.GetString("GapLabel");
-            lblOpacity.Text = (LanguageManager.CurrentLanguage == "el") ? "Διαφάνεια (Opacity):" : "Opacity Level (%):";
-            lblRotation.Text = (LanguageManager.CurrentLanguage == "el") ? "Περιστροφή (Rotation):" : "Rotation Angle (°):";
-            chkOutline.Text = LanguageManager.GetString("OutlineCheck");
+                chkUseCustomImage.Text = LanguageManager.GetString("UseCustomImageCheck");
+                btnBrowseCustomImage.Text = LanguageManager.GetString("BrowseImage");
+                lblImageScale.Text = LanguageManager.GetString("ImageScaleLabel");
 
-            lblToggleHotkey.Text = LanguageManager.GetString("ToggleHotkeyLabel");
-            lblLockHotkey.Text = LanguageManager.GetString("LockHotkeyLabel");
-            lblColorCycleHotkey.Text = LanguageManager.GetString("ColorCycleLabel");
-            lblPatternCycleHotkey.Text = (LanguageManager.CurrentLanguage == "el") ? "Εναλλαγή Σχεδίων στο Παιχνίδι:" : "Cycle Pattern In-Game:";
-            chkClickThrough.Text = LanguageManager.GetString("ClickThroughCheck");
+                lblColor.Text = LanguageManager.GetString("ColorLabel");
+                btnPickCustomColor.Text = LanguageManager.GetString("BtnCustomColor");
+                lblSize.Text = LanguageManager.GetString("SizeLabel");
+                lblThickness.Text = LanguageManager.GetString("ThicknessLabel");
+                lblGap.Text = LanguageManager.GetString("GapLabel");
+                lblOpacity.Text = LanguageManager.GetString("OpacityLabel");
+                lblRotation.Text = LanguageManager.GetString("RotationLabel");
+                chkOutline.Text = LanguageManager.GetString("OutlineCheck");
+                lblPreviewHeader.Text = LanguageManager.GetString("PreviewHeader");
 
-            lblLanguage.Text = LanguageManager.GetString("LanguageLabel");
-            lblOffsetX.Text = LanguageManager.GetString("OffsetXLabel");
-            lblOffsetY.Text = LanguageManager.GetString("OffsetYLabel");
+                lblToggleHotkey.Text = LanguageManager.GetString("ToggleHotkeyLabel");
+                lblLockHotkey.Text = LanguageManager.GetString("LockHotkeyLabel");
+                lblColorCycleHotkey.Text = LanguageManager.GetString("ColorCycleLabel");
+                lblPatternCycleHotkey.Text = LanguageManager.GetString("PatternCycleLabel");
+                chkClickThrough.Text = LanguageManager.GetString("ClickThroughCheck");
 
-            btnReset.Text = LanguageManager.GetString("BtnReset");
-            btnApply.Text = LanguageManager.GetString("BtnApply");
-            btnClose.Text = LanguageManager.GetString("BtnClose");
+                lblLanguage.Text = LanguageManager.GetString("LanguageLabel");
+                lblOffsetX.Text = LanguageManager.GetString("OffsetXLabel");
+                lblOffsetY.Text = LanguageManager.GetString("OffsetYLabel");
+
+                btnReset.Text = LanguageManager.GetString("BtnReset");
+                btnApply.Text = LanguageManager.GetString("BtnApply");
+                btnClose.Text = LanguageManager.GetString("BtnClose");
+
+                // Make sure the language selector shows the active language (it may have been changed from outside).
+                int languageIndex = LanguageManager.LanguageToIndex(lang);
+                if (comboLanguage.SelectedIndex != languageIndex) comboLanguage.SelectedIndex = languageIndex;
+
+                // Re-label pattern gallery and preset themes in the new language.
+                ApplyFonts();
+                RebuildPatternGalleryTexts();
+                RebuildThemeTexts();
+                UpdateCustomImagePreview();
+            }
+            finally
+            {
+                updatingUi = false;
+            }
         }
+
+        private void RebuildPatternGalleryTexts()
+        {
+            if (flowGallery == null) return;
+            int i = 0;
+            foreach (CrosshairType cType in Enum.GetValues(typeof(CrosshairType)))
+            {
+                if (i < flowGallery.Controls.Count && flowGallery.Controls[i] is Button)
+                {
+                    flowGallery.Controls[i].Text = LanguageManager.GetCrosshairName(cType);
+                }
+                i++;
+            }
+        }
+
+        private void RebuildThemeTexts()
+        {
+            if (flowThemes == null) return;
+            string[] originalNames = new[]
+            {
+                "🔴 RedM Tactical Red Dot", "🟩 CS2 Competitive Green Cross", "🔵 Valorant Pro Cyan Cross",
+                "🟡 FiveM Yellow Ring & Dot", "🟣 Apex Purple Chevron Arrow", "💖 Cyberpunk Pink Diamond",
+                "🟠 CoD Sniper Radar Scope", "⚪ Fortnite Clean White T-Shape", "☣️ Biohazard Toxic Green",
+                "⚡ Target Lock Cyan Bracket"
+            };
+            for (int i = 0; i < flowThemes.Controls.Count && i < originalNames.Length; i++)
+            {
+                flowThemes.Controls[i].Text = LanguageManager.GetThemeName(i, originalNames[i]);
+            }
+        }
+
 
         private void BtnReset_Click(object sender, EventArgs e)
         {
@@ -740,28 +840,41 @@ namespace CrosshairWhiz
             currentSettings.OffsetX = defaults.OffsetX;
             currentSettings.OffsetY = defaults.OffsetY;
 
-            LanguageManager.CurrentLanguage = defaults.Language;
-            comboLanguage.SelectedIndex = 0;
-            comboMonitor.SelectedIndex = 0;
-            chkUseCustomImage.Checked = false;
-            txtCustomImagePath.Text = "";
-            trackImageScale.Value = 100;
-            trackSize.Value = defaults.Size;
-            trackThickness.Value = defaults.Thickness;
-            trackGap.Value = defaults.Gap;
-            trackOpacity.Value = defaults.OpacityPercent;
-            trackRotation.Value = (int)defaults.RotationAngle;
-            chkOutline.Checked = defaults.ShowOutline;
-            chkClickThrough.Checked = defaults.IsClickThrough;
-            comboToggleHotkey.Text = defaults.ToggleHotkey;
-            comboLockHotkey.Text = defaults.LockHotkey;
-            comboColorCycleHotkey.Text = defaults.ColorCycleHotkey;
-            comboPatternCycleHotkey.Text = defaults.PatternCycleHotkey;
-            numOffsetX.Value = defaults.OffsetX;
-            numOffsetY.Value = defaults.OffsetY;
+            // Language is a UI preference, not a crosshair setting: keep the language
+            // the user picked even when restoring the other values to their defaults.
+            string keepLanguage = LanguageManager.CurrentLanguage;
+            LanguageManager.CurrentLanguage = keepLanguage;
 
+            updatingUi = true;
+            try
+            {
+                comboMonitor.SelectedIndex = 0;
+                chkUseCustomImage.Checked = false;
+                txtCustomImagePath.Text = "";
+                trackImageScale.Value = 100;
+                trackSize.Value = defaults.Size;
+                trackThickness.Value = defaults.Thickness;
+                trackGap.Value = defaults.Gap;
+                trackOpacity.Value = defaults.OpacityPercent;
+                trackRotation.Value = (int)defaults.RotationAngle;
+                chkOutline.Checked = defaults.ShowOutline;
+                chkClickThrough.Checked = defaults.IsClickThrough;
+                comboToggleHotkey.Text = defaults.ToggleHotkey;
+                comboLockHotkey.Text = defaults.LockHotkey;
+                comboColorCycleHotkey.Text = defaults.ColorCycleHotkey;
+                comboPatternCycleHotkey.Text = defaults.PatternCycleHotkey;
+                numOffsetX.Value = defaults.OffsetX;
+                numOffsetY.Value = defaults.OffsetY;
+            }
+            finally
+            {
+                updatingUi = false;
+            }
+
+            currentSettings.Language = keepLanguage;
             ApplyLanguage();
             BuildGalleryGrid();
+            ApplyFonts();
             NotifyLiveChange();
             UpdateCustomImagePreview();
             UpdatePreview();

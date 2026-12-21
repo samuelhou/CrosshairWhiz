@@ -94,6 +94,7 @@ namespace CrosshairWhiz
         public static AppSettings Load()
         {
             AppSettings settings = new AppSettings();
+            bool languageInFile = false;
             try
             {
                 string path = SettingsFilePath;
@@ -107,7 +108,7 @@ namespace CrosshairWhiz
                         string key = parts[0].Trim();
                         string val = parts[1].Trim();
 
-                        if (key.Equals("Language", StringComparison.OrdinalIgnoreCase)) settings.Language = val;
+                        if (key.Equals("Language", StringComparison.OrdinalIgnoreCase)) { settings.Language = val; languageInFile = true; }
                         else if (key.Equals("IsCrosshairVisible", StringComparison.OrdinalIgnoreCase)) settings.IsCrosshairVisible = bool.Parse(val);
                         else if (key.Equals("IsClickThrough", StringComparison.OrdinalIgnoreCase)) settings.IsClickThrough = bool.Parse(val);
                         else if (key.Equals("Type", StringComparison.OrdinalIgnoreCase)) settings.Type = (CrosshairType)Enum.Parse(typeof(CrosshairType), val);
@@ -133,6 +134,14 @@ namespace CrosshairWhiz
                 }
             }
             catch { }
+
+            // No Language value in config (first run or older config): follow the Windows UI language.
+            // An explicit value in the config always wins.
+            if (!languageInFile || string.IsNullOrEmpty(settings.Language) || settings.Language.Trim().Length == 0)
+            {
+                settings.Language = LanguageManager.DetectSystemLanguage();
+            }
+            settings.Language = LanguageManager.Normalize(settings.Language);
 
             return settings;
         }

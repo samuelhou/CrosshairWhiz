@@ -90,10 +90,9 @@ namespace CrosshairWhiz
 
             RegisterHotkeys();
 
-            string balloonTitle = (settings.Language == "el") ? "CrosshairWhiz v2.0 Ενεργό!" : "CrosshairWhiz v2.0 Active!";
-            string balloonBody = (settings.Language == "el") ?
-                string.Format("Πλήκτρα: {0} = Εμφάνιση, {1} = Κλείδωμα, {2} = Χρώμα, {3} = Σχέδιο", settings.ToggleHotkey, settings.LockHotkey, settings.ColorCycleHotkey, settings.PatternCycleHotkey) :
-                string.Format("Hotkeys: {0} = Toggle, {1} = Lock, {2} = Color, {3} = Pattern", settings.ToggleHotkey, settings.LockHotkey, settings.ColorCycleHotkey, settings.PatternCycleHotkey);
+            LanguageManager.CurrentLanguage = settings.Language ?? "en";
+            string balloonTitle = LanguageManager.GetString("BalloonTitle");
+            string balloonBody = LanguageManager.Format("BalloonBody", settings.ToggleHotkey, settings.LockHotkey, settings.ColorCycleHotkey, settings.PatternCycleHotkey);
 
             notifyIcon.ShowBalloonTip(3000, balloonTitle, balloonBody, ToolTipIcon.Info);
 
@@ -114,8 +113,8 @@ namespace CrosshairWhiz
             trayMenu.Items.Add("-");
             trayMenu.Items.Add(string.Format("{0} ({1})", LanguageManager.GetString("TrayToggle"), settings.ToggleHotkey), null, delegate { ToggleVisibility(); });
             trayMenu.Items.Add(string.Format("{0} ({1})", LanguageManager.GetString("TrayLock"), settings.LockHotkey), null, delegate { ToggleClickThrough(); });
-            trayMenu.Items.Add(string.Format("🎨 Cycle Color ({0})", settings.ColorCycleHotkey), null, delegate { CycleColor(); });
-            trayMenu.Items.Add(string.Format("🎯 Cycle Pattern ({0})", settings.PatternCycleHotkey), null, delegate { CyclePattern(); });
+            trayMenu.Items.Add(LanguageManager.Format("TrayCycleColor", settings.ColorCycleHotkey), null, delegate { CycleColor(); });
+            trayMenu.Items.Add(LanguageManager.Format("TrayCyclePattern", settings.PatternCycleHotkey), null, delegate { CyclePattern(); });
             trayMenu.Items.Add(LanguageManager.GetString("TrayStudio"), null, delegate { OpenStudio(); });
             trayMenu.Items.Add(LanguageManager.GetString("TrayUpdates"), null, delegate { ShowUpdateNotes(); });
             trayMenu.Items.Add("-");
@@ -187,10 +186,10 @@ namespace CrosshairWhiz
             settings.Save();
             crosshairForm.ApplySettings(settings);
 
-            string title = (settings.Language == "el") ? "🎯 CrosshairWhiz" : "🎯 CrosshairWhiz";
+            string title = "🎯 CrosshairWhiz";
             string msg = settings.IsCrosshairVisible ?
-                ((settings.Language == "el") ? "✔ Στόχαστρο ΕΝΕΡΓΟ" : "✔ Crosshair Visible") :
-                ((settings.Language == "el") ? "✖ Στόχαστρο ΑΠΕΝΕΡΓΟ" : "✖ Crosshair Hidden");
+                LanguageManager.GetString("BalloonVisible") :
+                LanguageManager.GetString("BalloonHidden");
 
             notifyIcon.ShowBalloonTip(1500, title, msg, ToolTipIcon.Info);
         }
@@ -201,10 +200,10 @@ namespace CrosshairWhiz
             settings.Save();
             crosshairForm.ApplySettings(settings);
 
-            string title = (settings.Language == "el") ? "🔒 Click-Through Lock" : "🔒 Click-Through Lock";
+            string title = LanguageManager.GetString("BalloonLockTitle");
             string msg = settings.IsClickThrough ?
-                ((settings.Language == "el") ? "✔ Κλειδωμένο (Game Mode)" : "✔ Locked (Game Click-Through Active)") :
-                ((settings.Language == "el") ? "🔓 Ξεκλείδωτο (Edit Mode)" : "🔓 Unlocked (Edit Mode)");
+                LanguageManager.GetString("BalloonLocked") :
+                LanguageManager.GetString("BalloonUnlocked");
 
             notifyIcon.ShowBalloonTip(1500, title, msg, ToolTipIcon.Info);
         }
@@ -216,8 +215,8 @@ namespace CrosshairWhiz
             settings.Save();
             crosshairForm.ApplySettings(settings);
 
-            string title = (settings.Language == "el") ? "🎨 Neon Color" : "🎨 Neon Color";
-            string msg = string.Format("Color set to: {0}", settings.HexColor);
+            string title = LanguageManager.GetString("BalloonColorTitle");
+            string msg = LanguageManager.Format("BalloonColorSet", settings.HexColor);
             notifyIcon.ShowBalloonTip(1200, title, msg, ToolTipIcon.Info);
         }
 
@@ -230,8 +229,8 @@ namespace CrosshairWhiz
             settings.Save();
             crosshairForm.ApplySettings(settings);
 
-            string title = (settings.Language == "el") ? "🎯 Νέο Σχέδιο Στόχαστρου" : "🎯 Pattern Changed";
-            string msg = string.Format("Pattern: {0}", settings.Type);
+            string title = LanguageManager.GetString("BalloonPatternTitle");
+            string msg = LanguageManager.Format("BalloonPatternSet", LanguageManager.GetCrosshairName(settings.Type));
             notifyIcon.ShowBalloonTip(1200, title, msg, ToolTipIcon.Info);
         }
 
@@ -256,51 +255,17 @@ namespace CrosshairWhiz
 
         private static void ShowUpdateNotes()
         {
-            string updateTitle = (settings.Language == "el") ? "🎯 CrosshairWhiz v2.0.0 — Ultimate Studio Edition" : "🎯 CrosshairWhiz v2.0.0 — Ultimate Studio Edition";
-            string updateBody = (settings.Language == "el") ?
-                "🚀 Έκδοση v2.0.0 (Major Release)\n\n" +
-                "🌟 Νέα Χαρακτηριστικά:\n" +
-                "• 🎨 31 Vector Σχήματα Στόχαστρου (Dots, Crosses, Chevrons, Rings, Triangles, Diamonds, Stars, Biohazard, Radar)!\n" +
-                "• 🖼️ Visual Pattern Gallery Grid: Επιλογή σχεδίου με 1 κλικ μέσα από οπτική πινακοθήκη!\n" +
-                "• 🎨 Custom Hex/RGB Color Picker: Επιλογή οποιουδήποτε χρώματος θέλετε!\n" +
-                "• 🔄 0°-360° Rotation Angle Slider & Opacity Transparency Slider!\n" +
-                "• 🎯 Direct Placement Pad (▲ ▼ ◄ ► 🎯) για τοποθέτηση του στόχαστρου ΑΚΡΙΒΩΣ εκεί που θέλετε στην οθόνη!\n" +
-                "• ⌨️ F9 Hotkey: Εναλλαγή σχεδίων (Pattern Cycle) ακαριαία μέσα στο παιχνίδι!" :
-
-                "🚀 Version v2.0.0 (Major Release)\n\n" +
-                "🌟 New Features:\n" +
-                "• 🎨 31 Vector Crosshair Patterns (Dots, Crosses, Chevrons, Rings, Triangles, Diamonds, Stars, Biohazard, Radar)!\n" +
-                "• 🖼️ Visual Pattern Gallery Grid: 1-click visual selection gallery!\n" +
-                "• 🎨 Custom Hex/RGB Color Picker: Select any exact color from spectrum!\n" +
-                "• 🔄 0°-360° Rotation Angle Slider & Opacity Transparency Slider!\n" +
-                "• 🎯 Directional Nudge Placement Pad (▲ ▼ ◄ ► 🎯) to position crosshair EXACTLY anywhere on screen!\n" +
-                "• ⌨️ F9 Hotkey: Instant in-game pattern cycling!";
+            string updateTitle = LanguageManager.GetString("UpdateTitle");
+            string updateBody = LanguageManager.GetString("UpdateText");
 
             MessageBox.Show(updateBody, updateTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private static void ShowAbout()
         {
-            string aboutText = (settings.Language == "el") ?
-                "🎯 CrosshairWhiz v2.0 Studio\n" +
-                "Σχεδιάστηκε & Αναπτύχθηκε από τον whiz kid\n\n" +
-                "Επαγγελματικό Gaming Crosshair Overlay για PC Games (RedM, CS2, Valorant, FiveM, COD, Apex, Fortnite).\n\n" +
-                "- F6: Εμφάνιση / Απόκρυψη\n" +
-                "- F7: Κλείδωμα Click-Through\n" +
-                "- F8: Αλλαγή Neon Χρώματος\n" +
-                "- F9: Αλλαγή Σχεδίου Στόχαστρου\n\n" +
-                "Created by whiz kid" :
+            string aboutText = LanguageManager.GetString("AboutText");
 
-                "🎯 CrosshairWhiz v2.0 Studio\n" +
-                "Designed & Developed by whiz kid\n\n" +
-                "A professional, native Windows Gaming Crosshair Overlay for PC games (RedM, CS2, Valorant, FiveM, COD, Apex, Fortnite).\n\n" +
-                "- F6: Toggle Visibility\n" +
-                "- F7: Toggle Click-Through Lock\n" +
-                "- F8: Cycle Neon Color\n" +
-                "- F9: Cycle Pattern\n\n" +
-                "Created by whiz kid";
-
-            MessageBox.Show(aboutText, "About CrosshairWhiz by whiz kid", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(aboutText, LanguageManager.GetString("AboutTitle"), MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private static void ExitApp()
