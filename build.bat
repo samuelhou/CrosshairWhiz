@@ -14,7 +14,7 @@ echo.
 echo ====================================================
 echo Building CrosshairWhiz Application by whiz kid...
 echo ====================================================
-%CSC% /nologo /target:winexe /win32icon:app.ico /out:CrosshairWhiz.exe src\Win32Api.cs src\CrosshairStyle.cs src\AppSettings.cs src\LanguageManager.cs src\CrosshairForm.cs src\SettingsForm.cs src\Program.cs
+%CSC% /nologo /target:winexe /win32icon:app.ico /out:CrosshairWhiz.exe src\Win32Api.cs src\CrosshairStyle.cs src\AppSettings.cs src\LanguageManager.cs src\CrosshairForm.cs src\LayeredSurface.cs src\SettingsForm.cs src\Program.cs
 if errorlevel 1 (
     echo BUILD FAILED!
     exit /b 1

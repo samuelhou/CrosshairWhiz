@@ -86,7 +86,8 @@ Running `build.bat` automatically generates:
 CrosshairWhiz/
 ├── src/
 │   ├── Program.cs           # Entry point, System Tray Icon & Global Hotkey Loop
-│   ├── CrosshairForm.cs     # Borderless transparent overlay window with custom PNG renderer
+│   ├── CrosshairForm.cs     # Borderless per-pixel-alpha layered overlay window with custom PNG renderer
+│   ├── LayeredSurface.cs    # 32-bit PArgb offscreen surface presented via UpdateLayeredWindow (no colour key)
 │   ├── CrosshairStyle.cs    # 31 Vector crosshair rendering algorithms & rotation
 │   ├── SettingsForm.cs      # Studio v2.2 Control Panel with Custom PNG tab, Themes & Gallery
 │   ├── LanguageManager.cs   # Bilingual English & Greek localization engine

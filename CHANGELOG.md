@@ -4,6 +4,14 @@ All notable changes, fixes, and feature updates for **CrosshairWhiz by whiz kid*
 
 ---
 
+## 🛠️ [Unreleased] - Purple/Magenta Fringe Fix
+
+### 🐛 Bug Fixes
+- **No more magenta/purple edges on the transparent overlay**: the overlay no longer uses `TransparencyKey = Magenta`. It now renders into a 32-bit premultiplied ARGB surface and presents it with `UpdateLayeredWindow`, so anti-aliased and semi-transparent pixels keep their true per-pixel alpha and blend with the desktop instead of picking up the key colour.
+- Works for both vector patterns and imported custom PNG/JPG crosshairs, including custom opacity, scaling, rotation and placement.
+
+---
+
 ## 🚀 [v2.2.0] - 2026-08-27 (Custom Image Import Release)
 
 ### 🌟 New Features
