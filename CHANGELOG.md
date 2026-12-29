@@ -4,6 +4,13 @@ All notable changes, fixes, and feature updates for **CrosshairWhiz by whiz kid*
 
 ---
 
+## 🎯 [Unreleased] - Pixel-Centred Even-Width Reticles
+
+### 🐛 Bug Fixes
+- **Even-width crosshairs now sit exactly on the screen centre**: the overlay box is centred on the screen's 2×2 central pixel group, but GDI+ anti-aliasing was drawing the reticle half a pixel right and down (on the centre of pixel 200). Even-width strokes and filled-only patterns now use the pixel-grid line as their centre, so the default CrossDot (thickness 2) is within 0.02 px of the true centre instead of 0.5 px off, and stays crisp. Odd stroke widths keep their crisp, pixel-aligned rendering (inherently ±0.5 px on an even-pixel screen). Custom PNG/JPG crosshairs are unchanged: even dimensions were already exact.
+
+---
+
 ## 🌏 [Unreleased] - Simplified Chinese Localization
 
 ### 🌟 New Features

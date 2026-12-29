@@ -41,6 +41,20 @@ namespace CrosshairWhiz
 
     public static class CrosshairRenderer
     {
+        /// <summary>
+        /// Fills a circular dot whose centre is exactly (cx, cy). With gridCentred
+        /// the bounds are fractional when the diameter is odd, so the dot is
+        /// anti-aliased symmetrically around the centre; without it the original
+        /// pixel-snapped integer bounds are kept.
+        /// </summary>
+        private static void FillDot(Graphics g, Brush brush, float cx, float cy, int diameter, bool gridCentred)
+        {
+            if (gridCentred)
+                g.FillEllipse(brush, cx - diameter / 2f, cy - diameter / 2f, diameter, diameter);
+            else
+                g.FillEllipse(brush, cx - diameter / 2, cy - diameter / 2, diameter, diameter);
+        }
+
         public static void Render(
             Graphics g,
             Point center,
@@ -55,6 +69,26 @@ namespace CrosshairWhiz
             float rotationDegrees)
         {
             g.SmoothingMode = SmoothingMode.AntiAlias;
+
+            // GDI+ offsets anti-aliased drawing by half a pixel by default, so a reticle
+            // drawn around (200, 200) lands on the centre of pixel 200, which is 0.5 px
+            // right and down of the screen centre. The overlay is 400x400, so its real
+            // centre is the grid line between pixels 199 and 200. PixelOffsetMode.Half
+            // puts even-width strokes and even-sized dots exactly on that line (crisp,
+            // centred on the 2x2 pixel group). Odd-width strokes stay on the pixel grid:
+            // they are crisp but inherently 0.5 px right/down, since an odd number of
+            // pixels cannot be symmetric around a grid line.
+            bool centerOnGridLine;
+            if (type == CrosshairType.HeavyCross)
+                centerOnGridLine = (Math.Max(thickness + 3, 5) % 2) == 0;
+            else if (type == CrosshairType.Dot || type == CrosshairType.GlowDot ||
+                     type == CrosshairType.DoubleDot || type == CrosshairType.TripleDot ||
+                     type == CrosshairType.NeedleCross)
+                centerOnGridLine = true; // filled-only reticles have no odd-width stroke to keep crisp
+            else
+                centerOnGridLine = (thickness % 2) == 0;
+
+            g.PixelOffsetMode = centerOnGridLine ? PixelOffsetMode.Half : PixelOffsetMode.Default;
 
             int alpha = (int)(255 * (Math.Max(10, Math.Min(100, opacityPercent)) / 100.0f));
             Color mainColor = Color.FromArgb(alpha, color.R, color.G, color.B);
@@ -83,8 +117,8 @@ namespace CrosshairWhiz
                 {
                     case CrosshairType.Dot:
                         int dotSize = Math.Max(thickness * 2, 4) + (size / 4);
-                        if (showOutline) g.FillEllipse(outBrush, cx - dotSize / 2 - 1, cy - dotSize / 2 - 1, dotSize + 2, dotSize + 2);
-                        g.FillEllipse(mainBrush, cx - dotSize / 2, cy - dotSize / 2, dotSize, dotSize);
+                        if (showOutline) FillDot(g, outBrush, cx, cy, dotSize + 2, centerOnGridLine);
+                        FillDot(g, mainBrush, cx, cy, dotSize, centerOnGridLine);
                         break;
 
                     case CrosshairType.GlowDot:
@@ -95,10 +129,10 @@ namespace CrosshairWhiz
                             using (Brush glow = new SolidBrush(Color.FromArgb(gAlpha, color.R, color.G, color.B)))
                             {
                                 int radius = gSize + (i * 4);
-                                g.FillEllipse(glow, cx - radius / 2, cy - radius / 2, radius, radius);
+                                FillDot(g, glow, cx, cy, radius, centerOnGridLine);
                             }
                         }
-                        g.FillEllipse(mainBrush, cx - gSize / 4, cy - gSize / 4, gSize / 2, gSize / 2);
+                        FillDot(g, mainBrush, cx, cy, gSize / 2, centerOnGridLine);
                         break;
 
                     case CrosshairType.HollowCircle:
@@ -113,8 +147,8 @@ namespace CrosshairWhiz
                         g.DrawEllipse(mainPen, cx - cdRad, cy - cdRad, cdRad * 2, cdRad * 2);
 
                         int cdDot = Math.Max(thickness + 2, 4);
-                        if (showOutline) g.FillEllipse(outBrush, cx - cdDot / 2 - 1, cy - cdDot / 2 - 1, cdDot + 2, cdDot + 2);
-                        g.FillEllipse(mainBrush, cx - cdDot / 2, cy - cdDot / 2, cdDot, cdDot);
+                        if (showOutline) FillDot(g, outBrush, cx, cy, cdDot + 2, centerOnGridLine);
+                        FillDot(g, mainBrush, cx, cy, cdDot, centerOnGridLine);
                         break;
 
                     case CrosshairType.DoubleCircle:
@@ -153,8 +187,8 @@ namespace CrosshairWhiz
                         if (type == CrosshairType.CrossDot)
                         {
                             int cDot = Math.Max(thickness + 2, 4);
-                            if (showOutline) g.FillEllipse(outBrush, cx - cDot / 2 - 1, cy - cDot / 2 - 1, cDot + 2, cDot + 2);
-                            g.FillEllipse(mainBrush, cx - cDot / 2, cy - cDot / 2, cDot, cDot);
+                            if (showOutline) FillDot(g, outBrush, cx, cy, cDot + 2, centerOnGridLine);
+                            FillDot(g, mainBrush, cx, cy, cDot, centerOnGridLine);
                         }
                         break;
 
@@ -237,8 +271,8 @@ namespace CrosshairWhiz
                         if (type == CrosshairType.DiamondDot)
                         {
                             int dDot = Math.Max(thickness + 1, 3);
-                            if (showOutline) g.FillEllipse(outBrush, cx - dDot / 2 - 1, cy - dDot / 2 - 1, dDot + 2, dDot + 2);
-                            g.FillEllipse(mainBrush, cx - dDot / 2, cy - dDot / 2, dDot, dDot);
+                            if (showOutline) FillDot(g, outBrush, cx, cy, dDot + 2, centerOnGridLine);
+                            FillDot(g, mainBrush, cx, cy, dDot, centerOnGridLine);
                         }
                         break;
 
@@ -261,8 +295,8 @@ namespace CrosshairWhiz
                         if (type == CrosshairType.VectorXDot)
                         {
                             int vxDot = Math.Max(thickness + 1, 3);
-                            if (showOutline) g.FillEllipse(outBrush, cx - vxDot / 2 - 1, cy - vxDot / 2 - 1, vxDot + 2, vxDot + 2);
-                            g.FillEllipse(mainBrush, cx - vxDot / 2, cy - vxDot / 2, vxDot, vxDot);
+                            if (showOutline) FillDot(g, outBrush, cx, cy, vxDot + 2, centerOnGridLine);
+                            FillDot(g, mainBrush, cx, cy, vxDot, centerOnGridLine);
                         }
                         break;
 
@@ -288,8 +322,8 @@ namespace CrosshairWhiz
                         if (type == CrosshairType.BoxDot)
                         {
                             int bxDot = Math.Max(thickness + 1, 3);
-                            if (showOutline) g.FillEllipse(outBrush, cx - bxDot / 2 - 1, cy - bxDot / 2 - 1, bxDot + 2, bxDot + 2);
-                            g.FillEllipse(mainBrush, cx - bxDot / 2, cy - bxDot / 2, bxDot, bxDot);
+                            if (showOutline) FillDot(g, outBrush, cx, cy, bxDot + 2, centerOnGridLine);
+                            FillDot(g, mainBrush, cx, cy, bxDot, centerOnGridLine);
                         }
                         break;
 
@@ -316,8 +350,8 @@ namespace CrosshairWhiz
 
                         // Center dot
                         int targetDot = Math.Max(thickness + 1, 3);
-                        if (showOutline) g.FillEllipse(outBrush, cx - targetDot / 2 - 1, cy - targetDot / 2 - 1, targetDot + 2, targetDot + 2);
-                        g.FillEllipse(mainBrush, cx - targetDot / 2, cy - targetDot / 2, targetDot, targetDot);
+                        if (showOutline) FillDot(g, outBrush, cx, cy, targetDot + 2, centerOnGridLine);
+                        FillDot(g, mainBrush, cx, cy, targetDot, centerOnGridLine);
                         break;
 
                     case CrosshairType.Biohazard:
@@ -332,7 +366,7 @@ namespace CrosshairWhiz
                             g.DrawEllipse(mainPen, bx - bRad / 2, by - bRad / 2, bRad, bRad);
                         }
                         int bCenterDot = Math.Max(thickness + 2, 4);
-                        g.FillEllipse(mainBrush, cx - bCenterDot / 2, cy - bCenterDot / 2, bCenterDot, bCenterDot);
+                        FillDot(g, mainBrush, cx, cy, bCenterDot, centerOnGridLine);
                         break;
 
                     case CrosshairType.NeedleCross:
@@ -393,8 +427,8 @@ namespace CrosshairWhiz
                         else
                         {
                             int daDot = Math.Max(thickness + 2, 4);
-                            if (showOutline) g.FillEllipse(outBrush, cx - daDot / 2 - 1, cy - daDot / 2 - 1, daDot + 2, daDot + 2);
-                            g.FillEllipse(mainBrush, cx - daDot / 2, cy - daDot / 2, daDot, daDot);
+                            if (showOutline) FillDot(g, outBrush, cx, cy, daDot + 2, centerOnGridLine);
+                            FillDot(g, mainBrush, cx, cy, daDot, centerOnGridLine);
                         }
                         break;
 
@@ -407,13 +441,14 @@ namespace CrosshairWhiz
 
                     case CrosshairType.DoubleDot:
                         int ddSz = Math.Max(thickness * 2, 4);
+                        float ddHalf = ddSz / 2f;
                         if (showOutline)
                         {
-                            g.FillEllipse(outBrush, cx - ddSz / 2 - 1, cy - gap - ddSz - 1, ddSz + 2, ddSz + 2);
-                            g.FillEllipse(outBrush, cx - ddSz / 2 - 1, cy + gap - 1, ddSz + 2, ddSz + 2);
+                            FillDot(g, outBrush, cx, cy - gap - ddHalf, ddSz + 2, centerOnGridLine);
+                            FillDot(g, outBrush, cx, cy + gap + ddHalf, ddSz + 2, centerOnGridLine);
                         }
-                        g.FillEllipse(mainBrush, cx - ddSz / 2, cy - gap - ddSz, ddSz, ddSz);
-                        g.FillEllipse(mainBrush, cx - ddSz / 2, cy + gap, ddSz, ddSz);
+                        FillDot(g, mainBrush, cx, cy - gap - ddHalf, ddSz, centerOnGridLine);
+                        FillDot(g, mainBrush, cx, cy + gap + ddHalf, ddSz, centerOnGridLine);
                         break;
 
                     case CrosshairType.TripleDot:
@@ -423,13 +458,13 @@ namespace CrosshairWhiz
                         Point p3 = new Point(cx + size, cy + gap);
                         if (showOutline)
                         {
-                            g.FillEllipse(outBrush, p1.X - tdSz / 2 - 1, p1.Y - tdSz / 2 - 1, tdSz + 2, tdSz + 2);
-                            g.FillEllipse(outBrush, p2.X - tdSz / 2 - 1, p2.Y - tdSz / 2 - 1, tdSz + 2, tdSz + 2);
-                            g.FillEllipse(outBrush, p3.X - tdSz / 2 - 1, p3.Y - tdSz / 2 - 1, tdSz + 2, tdSz + 2);
+                            FillDot(g, outBrush, p1.X, p1.Y, tdSz + 2, centerOnGridLine);
+                            FillDot(g, outBrush, p2.X, p2.Y, tdSz + 2, centerOnGridLine);
+                            FillDot(g, outBrush, p3.X, p3.Y, tdSz + 2, centerOnGridLine);
                         }
-                        g.FillEllipse(mainBrush, p1.X - tdSz / 2, p1.Y - tdSz / 2, tdSz, tdSz);
-                        g.FillEllipse(mainBrush, p2.X - tdSz / 2, p2.Y - tdSz / 2, tdSz, tdSz);
-                        g.FillEllipse(mainBrush, p3.X - tdSz / 2, p3.Y - tdSz / 2, tdSz, tdSz);
+                        FillDot(g, mainBrush, p1.X, p1.Y, tdSz, centerOnGridLine);
+                        FillDot(g, mainBrush, p2.X, p2.Y, tdSz, centerOnGridLine);
+                        FillDot(g, mainBrush, p3.X, p3.Y, tdSz, centerOnGridLine);
                         break;
 
                     case CrosshairType.HeavyCross:
@@ -460,7 +495,7 @@ namespace CrosshairWhiz
                         g.DrawLine(mainPen, cx + rdRad - 4, cy, cx + rdRad + 4, cy);
 
                         // Center dot
-                        g.FillEllipse(mainBrush, cx - 3, cy - 3, 6, 6);
+                        FillDot(g, mainBrush, cx, cy, 6, centerOnGridLine);
                         break;
                 }
             }
